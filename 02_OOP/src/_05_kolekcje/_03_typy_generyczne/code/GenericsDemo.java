@@ -1,5 +1,6 @@
 package _05_kolekcje._03_typy_generyczne.code;
 
+import java.lang.reflect.Method;
 import java.util.*;
 import java.util.function.Predicate;
 
@@ -134,24 +135,59 @@ public class GenericsDemo {
     // -------------------------------------------------------
     // 5. Type Erasure — co robi kompilator
     // -------------------------------------------------------
+    static class Box<T> {
+        private T value;
+
+        void set(T value) { this.value = value; }
+        T get() { return value; }
+    }
+
+    static final class StringBox extends Box<String> {
+        @Override
+        void set(String value) { super.set(value); }
+
+        @Override
+        String get() { return super.get(); }
+    }
+
     static void typeErasureDemo() {
         System.out.println("\n=== 5. Type Erasure ===");
 
         List<String> strings = new ArrayList<>();
         List<Integer> integers = new ArrayList<>();
 
-        // W runtime oba mają ten sam typ (ArrayList)!
+        // Argument typu pomaga javac, ale nie tworzy osobnych klas w runtime.
         System.out.println("List<String>.class == List<Integer>.class → " +
                 (strings.getClass() == integers.getClass()));
+        System.out.println("Typ obiektu w runtime: " + strings.getClass().getName());
 
-        // Sprawdzanie instanceof z generykami niemożliwe:
+        // Można sprawdzić samą List, ale nie jej argument typu.
         // if (strings instanceof List<String>) {}  // błąd kompilacji
         if (strings instanceof List<?>) {
-            System.out.println("List<?> instanceof List<?> → true (ok)");
+            System.out.println("strings instanceof List<?> → true");
         }
 
-        System.out.println("Runtime class: " + strings.getClass().getName());
-        // → java.util.ArrayList (bez parametru typu!)
+        // Raw type omija sprawdzanie typów; rzutowanie dodane przez javac
+        // powoduje błąd dopiero wtedy, gdy błędny element zostanie odczytany.
+        List raw = strings;
+        raw.add(42);
+        try {
+            String value = strings.get(0);
+            System.out.println(value);
+        } catch (ClassCastException e) {
+            System.out.println("Raw type ominął kontrolę; odczyt kończy się ClassCastException");
+        }
+
+        // Po wymazaniu Box<T>.set(T) ma deskryptor set(Object).
+        // StringBox otrzymuje od javac mostek set(Object) -> set(String).
+        Box<String> box = new StringBox();
+        box.set("wywołanie przez Box<String>");
+        System.out.println("Wywołanie polimorficzne: " + box.get());
+        Arrays.stream(StringBox.class.getDeclaredMethods())
+                .filter(Method::isBridge)
+                .map(Method::toString)
+                .sorted()
+                .forEach(method -> System.out.println("Metoda mostkująca: " + method));
     }
 
     // -------------------------------------------------------

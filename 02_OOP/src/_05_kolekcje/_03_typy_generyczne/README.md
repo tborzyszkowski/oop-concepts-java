@@ -176,21 +176,105 @@ zgodnych typach, bez rzutowań.
 
 ## Type Erasure — jak JVM obsługuje generyki
 
-Kompilator **usuwa** parametry typów w bytecode:
+Java sprawdza generyki przede wszystkim **podczas kompilacji**. Kompilator `javac`
+wykorzystuje informację o typach, aby odrzucić niepoprawne operacje, a następnie
+przekształca typy generyczne zgodnie z regułami *type erasure*. JVM wykonuje już
+zwykły bytecode — nie tworzy osobnych klas dla różnych argumentów typu.
+
+```java
+List<String> names = new ArrayList<>();
+names.add("Ala");
+String name = names.get(0);
+```
+
+W uproszczeniu skompilowany kod odpowiada użyciu surowego `List`, a przy pobraniu
+elementu zawiera rzutowanie:
+
+```java
+List names = new ArrayList();
+names.add("Ala");                    // metoda przyjmuje Object
+String name = (String) names.get(0); // get zwraca Object; javac dodaje checkcast
+```
+
+To uproszczony obraz działania kompilatora, nie zalecany kod źródłowy. W praktyce
+pisz `List<String>`: wtedy kompilator sprawdzi typ przy `add`, a rzutowanie
+potrzebne po `get` wygeneruje sam.
+
+### Co dokładnie jest wymazywane?
+
+- `List<String>` i `List<Integer>` mają w runtime tę samą klasę `List`;
+  dla utworzonych list `getClass()` zwróci `ArrayList.class`.
+- Zmienna typu bez ograniczenia, np. `T`, jest zastępowana przez `Object`.
+- Zmienna z ograniczeniem jest zastępowana przez jej pierwsze ograniczenie:
+  `T extends Number` przez `Number`, a `T extends Number & Comparable<T>`
+  również przez `Number`. Kolejność ograniczeń ma więc znaczenie.
+- Przy odczycie `T` kompilator wstawia odpowiednie rzutowanie w miejscu użycia.
+  Dlatego typowy bytecode pobierania `String` z listy zawiera `checkcast String`.
+
+Przykład z ograniczeniem:
+
+```java
+static <T extends Number> double asDouble(T value) {
+    return value.doubleValue();
+}
+```
+
+Po wymazaniu typ parametru `T` jest `Number`, więc bytecode może wywołać
+`Number.doubleValue()`. Dla nieograniczonego `<T>` odpowiednim typem byłby
+`Object`.
+
+### Ten sam typ obiektu w runtime
 
 ```java
 List<String> strings = new ArrayList<>();
 List<Integer> ints   = new ArrayList<>();
 
-// W runtime to ten sam typ!
-strings.getClass() == ints.getClass()  // → true
-strings.getClass().getName()           // → "java.util.ArrayList"
+strings.getClass() == ints.getClass(); // true
+strings.getClass().getName();          // "java.util.ArrayList"
 ```
 
-Konsekwencje:
-- Nie można tworzyć tablic generyków: `new T[]` — błąd
-- Nie można używać `instanceof` z konkretnym parametrem: `obj instanceof List<String>` — błąd
-- Można: `obj instanceof List<?>` — OK (unbounded wildcard)
+`strings` nie przechowuje przy sobie informacji „zostałem utworzony jako
+`ArrayList<String>`”. Przypisanie tej samej listy do referencji `List<Integer>`
+nie jest legalne w typowanym kodzie, ale można ominąć sprawdzenie przez raw type:
+
+```java
+List<String> strings = new ArrayList<>();
+List raw = strings;        // ostrzeżenie kompilatora
+raw.add(42);               // możliwe, bo raw List przyjmuje Object
+String text = strings.get(0); // ClassCastException przy wygenerowanym rzutowaniu
+```
+
+Błąd ujawnia się dopiero podczas odczytu. To przykład *heap pollution* — obiekt
+generycznej kolekcji zawiera wartość niezgodną z typem, który sugeruje typowana
+referencja.
+
+### Metody mostkujące (*bridge methods*)
+
+Wymazywanie może zmienić sygnaturę metody. Kompilator generuje wtedy syntetyczną
+metodę mostkującą, aby nadpisywanie i polimorfizm nadal działały. Przykładowo
+`Box<T>.set(T)` po wymazaniu staje się `set(Object)`, podczas gdy
+`StringBox extends Box<String>` deklaruje `set(String)`. Mostek o sygnaturze
+`set(Object)` przekazuje wywołanie dalej do `set(String)` (z kontrolnym
+rzutowaniem). Demo w `GenericsDemo` sprawdza takie metody przez refleksję.
+
+### Co z tego wynika?
+
+- Nie można utworzyć tablicy parametru typu: `new T[]`. Tablice znają typ
+  komponentu w runtime, a `T` po wymazaniu nie identyfikuje konkretnego typu.
+- Nie można sprawdzić `obj instanceof List<String>` — taki argument typu nie
+  jest dostępny dla sprawdzenia w runtime. Można sprawdzić `obj instanceof List<?>`,
+  bo test dotyczy samego `List`, bez założenia o typie elementów.
+- Nie można przeciążyć metod wyłącznie parametrem generycznym:
+  `process(List<String>)` i `process(List<Integer>)` po wymazaniu mają tę samą
+  sygnaturę `process(List)`.
+
+### Wymazywanie nie usuwa całej informacji z pliku `.class`
+
+Pliki `.class` mogą zachować atrybut `Signature` z opisem deklaracji generycznej.
+Refleksja potrafi więc odczytać np. że klasa została **zadeklarowana** jako
+`Box<T>`. Nie oznacza to, że konkretny obiekt pamięta użyty argument `String`:
+`getClass()` nadal zwraca wspólną klasę `Box`, a `List<String>.class` nie istnieje.
+Metadane deklaracji i typ konkretnego obiektu to dwie różne rzeczy.
 
 Jeśli metoda musi utworzyć obiekt określonej klasy w czasie działania,
 przekaż token klasy:
@@ -203,8 +287,23 @@ static <T> T create(Class<T> type) throws ReflectiveOperationException {
 String value = create(String.class);
 ```
 
-Token `Class<T>` przekazuje informację o klasie, ale nie przywraca w runtime
-argumentu generycznego — `List<String>.class` nadal nie istnieje.
+Token `Class<T>` przekazuje informację o klasie `T`, ale nie przywraca w runtime
+argumentu generycznego kolekcji — `List<String>.class` nadal nie istnieje.
+`List.class` może być tokenem klasy listy, lecz nie informuje, jaki typ elementów
+powinna ona zawierać.
+
+### Podejrzyj wygenerowany bytecode
+
+Po uruchomieniu `run-examples.ps1` można obejrzeć bytecode metod generycznych
+i mostków (PowerShell):
+
+```powershell
+javap -c -p -s -classpath out '_05_kolekcje._03_typy_generyczne.code.GenericsDemo$StringBox'
+```
+
+Szukaj metod oznaczonych deskryptorami z `Object` oraz instrukcji `checkcast`.
+Opcja `-c` pokazuje instrukcje bytecode, `-s` deskryptory wymazanych sygnatur,
+a `-p` uwzględnia także metody niepubliczne.
 
 ---
 
