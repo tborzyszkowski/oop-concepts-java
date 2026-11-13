@@ -295,11 +295,43 @@ powinna ona zawierać.
 ### Podejrzyj wygenerowany bytecode
 
 Po uruchomieniu `run-examples.ps1` można obejrzeć bytecode metod generycznych
-i mostków (PowerShell):
+i mostków. `javap` jest narzędziem JDK, więc musi być zainstalowany pełny JDK
+(nie samo JRE). Skrypt wymaga JDK 21 lub nowszego, ponieważ kompiluje kod z
+opcją `--release 21`.
+
+W PowerShell przejdź do katalogu modułu i skompiluj przykłady:
+
+```powershell
+Set-Location "C:\home\gitHub\oop-concepts-java\02_OOP\src\_05_kolekcje\_03_typy_generyczne"
+.\run-examples.ps1
+```
+
+Jeśli komunikat mówi, że `javap` nie jest rozpoznawany, sprawdź, czy
+`JAVA_HOME` wskazuje katalog JDK, a następnie dodaj jego katalog `bin` do
+`PATH` w bieżącej sesji PowerShell:
+
+```powershell
+$env:JAVA_HOME = "C:\Program Files\Java\jdk-23"  # dostosuj do swojej instalacji
+$env:Path = "$env:JAVA_HOME\bin;$env:Path"
+javap -version
+```
+
+Gdy `javap -version` wyświetli wersję, uruchom:
 
 ```powershell
 javap -c -p -s -classpath out '_05_kolekcje._03_typy_generyczne.code.GenericsDemo$StringBox'
 ```
+
+Jeśli nie chcesz zmieniać `PATH`, możesz wywołać narzędzie bezpośrednio
+z katalogu JDK:
+
+```powershell
+& "$env:JAVA_HOME\bin\javap.exe" -c -p -s -classpath .\out '_05_kolekcje._03_typy_generyczne.code.GenericsDemo$StringBox'
+```
+
+Jeżeli ścieżka `"$env:JAVA_HOME\bin\javap.exe"` nie istnieje, zainstaluj JDK
+21+ i ustaw `JAVA_HOME` na jego katalog główny. Polecenie `javap` uruchamiaj
+z katalogu modułu, ponieważ `out` jest ścieżką względną do tego katalogu.
 
 Szukaj metod oznaczonych deskryptorami z `Object` oraz instrukcji `checkcast`.
 Opcja `-c` pokazuje instrukcje bytecode, `-s` deskryptory wymazanych sygnatur,
