@@ -306,6 +306,22 @@ Set-Location "C:\home\gitHub\oop-concepts-java\02_OOP\src\_05_kolekcje\_03_typy_
 .\run-examples.ps1
 ```
 
+W `cmd.exe` użyj `cd /d`, a skrypt PowerShell uruchom przez
+`powershell.exe`:
+
+```cmd
+cd /d "C:\home\gitHub\oop-concepts-java\02_OOP\src\_05_kolekcje\_03_typy_generyczne"
+set "JAVA_HOME=C:\Program Files\Java\jdk-23"
+set "PATH=%JAVA_HOME%\bin;%PATH%"
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\run-examples.ps1"
+javap -version
+javap -c -p -s -classpath out "_05_kolekcje._03_typy_generyczne.code.GenericsDemo$StringBox"
+```
+
+Wartość `JAVA_HOME` dostosuj do katalogu zainstalowanego JDK. Polecenia
+`set` zmieniają zmienne tylko w bieżącym oknie `cmd.exe`; jeśli `JAVA_HOME`
+jest już poprawnie ustawione, można pominąć jego pierwszą linię.
+
 Jeśli komunikat mówi, że `javap` nie jest rozpoznawany, sprawdź, czy
 `JAVA_HOME` wskazuje katalog JDK, a następnie dodaj jego katalog `bin` do
 `PATH` w bieżącej sesji PowerShell:
