@@ -219,12 +219,12 @@ public class GenericsDemo {
     }
 
     public static void main(String[] args) {
-        problemBeforeGenerics();
+//        problemBeforeGenerics();
         genericClassDemo();
-        genericMethodDemo();
-        wildcardDemo();
-        typeErasureDemo();
-        genericStackDemo();
+//        genericMethodDemo();
+//        wildcardDemo();
+//        typeErasureDemo();
+//        genericStackDemo();
     }
 }
 
