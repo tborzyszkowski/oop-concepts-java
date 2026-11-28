@@ -32,16 +32,16 @@ public class IteratorDemo {
     static void forEachLoop() {
         System.out.println("\n=== 2. Pętla for-each ===");
 
-        Set<Integer> numbers = new LinkedHashSet<>(List.of(1, 2, 3, 4, 5));
+        Set<String> napisy = new HashSet<>(List.of("jeden", "dwa", "trzy", "cztery", "pięć"));
 
         // Niejawny iterator — kompilator generuje kod z Iterator<>
-        for (int n : numbers) {
+        for (String n : napisy) {
             System.out.print(n + " ");
         }
         System.out.println();
 
         // Equivalent Iterator jawny:
-        Iterator<Integer> it = numbers.iterator();
+        Iterator<String> it = napisy.iterator();
         while (it.hasNext()) {
             System.out.print(it.next() + " ");
         }
@@ -123,13 +123,13 @@ public class IteratorDemo {
         List<Integer> list = new ArrayList<>(List.of(1, 2, 3, 4, 5));
 
         // BŁĄD — modyfikacja listy podczas for-each
-        try {
-            for (int n : list) {
-                if (n % 2 == 0) list.remove(Integer.valueOf(n));  // ConcurrentModificationException!
-            }
-        } catch (ConcurrentModificationException e) {
-            System.out.println("ConcurrentModificationException złapany! (" + e.getClass().getSimpleName() + ")");
-        }
+//        try {
+//            for (int n : list) {
+//                if (n % 2 == 0) list.remove(Integer.valueOf(n));  // ConcurrentModificationException!
+//            }
+//        } catch (ConcurrentModificationException e) {
+//            System.out.println("ConcurrentModificationException złapany! (" + e.getClass().getSimpleName() + ")");
+//        }
 
         // POPRAW 1 — Iterator.remove()
         list = new ArrayList<>(List.of(1, 2, 3, 4, 5));
@@ -158,12 +158,12 @@ public class IteratorDemo {
     }
 
     public static void main(String[] args) {
-        explicitIterator();
-        forEachLoop();
-        listIteratorDemo();
-        customIterableDemo();
+//        explicitIterator();
+//        forEachLoop();
+//        listIteratorDemo();
+//        customIterableDemo();
         concurrentModDemo();
-        forEachLambda();
+//        forEachLambda();
     }
 }
 

@@ -103,8 +103,7 @@ użyj `containsKey()`. `getOrDefault()` pomaga przy braku klucza, ale nie
 zastępuje walidacji wartości, jeśli `null` jest legalnym stanem.
 
 ---
-
-## LinkedHashMap — porządek i LRU cache
+## LinkedHashMap — porządek i LRU cache (Least Recently Used
 
 ```java
 // Zachowuje kolejność wstawiania

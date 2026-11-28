@@ -86,7 +86,7 @@ public class MapDemo {
     }
 
     // -------------------------------------------------------
-    // 4. LinkedHashMap — kolejność wstawiania / dostępu LRU
+    // 4. LinkedHashMap — kolejność wstawiania / dostępu LRU (Least Recently Used
     // -------------------------------------------------------
     static void linkedHashMapDemo() {
         System.out.println("\n=== 4. LinkedHashMap — kolejność wstawiania ===");
@@ -152,12 +152,12 @@ public class MapDemo {
     }
 
     public static void main(String[] args) {
-        hashMapBasics();
-        mapIteration();
-        wordFrequency();
+//        hashMapBasics();
+//        mapIteration();
+//        wordFrequency();
         linkedHashMapDemo();
-        treeMapDemo();
-        groupingDemo();
+//        treeMapDemo();
+//        groupingDemo();
     }
 }
 
