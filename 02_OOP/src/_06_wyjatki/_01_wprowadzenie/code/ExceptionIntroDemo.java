@@ -17,10 +17,12 @@ public class ExceptionIntroDemo {
         // Gdybyśmy odkomentowali poniższy kod, JVM rzuciłby ArithmeticException
         // i wypisał stack trace:
         //
-        //   int d = 0;
-        //   int a = 42 / d;   // java.lang.ArithmeticException: / by zero
+//           int d = 0;
+//           int a = 42 / d;   // java.lang.ArithmeticException: / by zero
         //
-        System.out.println("Brak awarii — kod chroniony komentarzem.");
+           double d = 0.0;
+           double a = 42.0 / d;
+        System.out.println("Brak awarii — kod chroniony komentarzem:" + a);
     }
 
     // -------------------------------------------------------
@@ -128,10 +130,10 @@ public class ExceptionIntroDemo {
     // -------------------------------------------------------
     public static void main(String[] args) {
         part1_NoHandling();
-        part2_BasicTryCatch();
-        part3_StackTrace();
-        part4_ErrorCodesVsExceptions();
-        part5_FlowInterruption();
+//        part2_BasicTryCatch();
+//        part3_StackTrace();
+//        part4_ErrorCodesVsExceptions();
+//        part5_FlowInterruption();
 
         System.out.println("\nWszystkie części ukończone pomyślnie.");
     }
