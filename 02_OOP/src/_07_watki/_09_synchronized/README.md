@@ -1,4 +1,4 @@
-# 09 — Komenda `synchronized` — Warianty i granularność
+# 09 — Słowo kluczowe `synchronized` — Warianty i granularność
 
 ## Cel modułu
 
@@ -114,7 +114,40 @@ void transfer(Account from, Account to, int amount) {
 
 ---
 
-## 5. Reentrancja (Reentrant lock)
+## 5. Ilustracja: zakres i kolejność locka
+
+```text
+Przepis na mało złożoną sekcję krytyczną:
+
+    wykonaj szybkie sprawdzenie poza lockiem
+                   |
+                   v
+        synchronized (LOCK) {
+            ponownie sprawdź warunek
+            zmień stan współdzielony
+            pobierz/podaj wynik
+        }
+                   |
+                   v
+        wykonaj leniwe logowanie poza lockiem
+
+Dobry lock jest:
+  - prywatny i finalny;
+  - wspólny dla wszystkich wątków korzystających z tego samego stanu;
+  - możliwie mały, ale wystarczający do ochrony spójnego zestawu danych.
+```
+
+Najczęstsze błędy:
+
+- blokowanie na obiekcie tworzącym się jako nowa instancja przy każdym wywołaniu;
+- synchronizowanie publicznej metody na `this`, gdy inny kod ma dostęp do tej samej referencji;
+- użycie osobnych locków do pola i wyniku zależnego od tego pola;
+- trzymanie locka podczas I/O, `sleep()`, odległego RPC lub oczekiwania na drugi wątek;
+- odwracanie kolejności dwóch locków w różnych metodach.
+
+---
+
+## 6. Reentrancja (Reentrant lock)
 
 ```java
 // synchronized w Javie jest reentrancki — ten sam wątek może wejść ponownie
@@ -133,7 +166,7 @@ Gdyby lock był niereentrancki, `methodA()` zakleszczyłaby się sama na sobie.
 
 ---
 
-## 6. Kod demonstracyjny
+## 7. Kod demonstracyjny
 
 📄 [`code/SynchronizedBlockDemo.java`](code/SynchronizedBlockDemo.java)
 
@@ -153,7 +186,7 @@ java  -cp _07_watki/out _07_watki._09_synchronized.code.SynchronizedBlockDemo
 
 ---
 
-## 7. Pytania kontrolne
+## 8. Pytania kontrolne
 
 1. Jaki obiekt jest lockiem przy `synchronized` na metodzie statycznej vs instancyjnej?
 2. Czym jest reentrancja locka i dlaczego Java ją gwarantuje?

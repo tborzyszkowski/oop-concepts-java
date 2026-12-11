@@ -26,6 +26,96 @@ Moduł obejmuje kompletne wprowadzenie do programowania wielowątkowego w Javie 
 
 ---
 
+## Mapa pojęć — jak myśleć o wątkach
+
+Zaczynaj od warstwy problemu, a dopiero potem dobieraj mechanizm:
+
+```text
+  Jeden proces JVM
+        |
+        +--> Wspólna pamięć (heap)
+        |       |
+        |       +--> stan współdzielony
+        |               |
+        |               +--> brak ochrony --> race condition
+        |               +--> synchronized / Lock --> wzajemne wykluczanie
+        |               +--> atomiki / volatile --> ograniczone przypadki JMM
+        |
+        +--> Koordynacja wątków
+                |
+                +--> join / isAlive --> oczekiwanie na zakończenie
+                +--> wait / notify --> oczekiwanie na warunek
+                +--> BlockingQueue --> przekazywanie danych
+                +--> ExecutorService --> życie i pulę wątków
+```
+
+**Sugerowana ścieżka nauki**
+
+1. Zrozum proces i wątek oraz wspólną pamięć (`_01`–`_02`).
+2. Naucz się odczytywać stan i przejścia wątku (`_03`).
+3. Wyróżnij wątek `main`, wątki użytkownika i demony (`_04`).
+4. Wybierz sposób tworzenia i zarządzania zadaniami (`_05`–`_06`).
+5. Najpierw poprawność: widoczność i atomowość (`_07`–`_09`).
+6. Następnie komunikację i wzorce współdziałania (`_10`–`_11`).
+7. Na końcu diagnozuj i eliminuj liveness hazards (`_12`–`_13`).
+
+---
+
+## Wyjątki związane z wielowątkowością
+
+Nie wszystkie wyjątkowe sytuacje oznaczają, że wątek "się przerwał". Część z nich jest częścią negocjowania przerwania pracy, a część sygnalizuje niepoprawne użycie API.
+
+| Wyjątek / mechanizm | Gdy występuje | Poprawna reakcja |
+|---------------------|---------------|------------------|
+| `InterruptedException` | `sleep()`, `wait()`, `join()` lub blokująca metoda przerwie czekanie | Zakończyć zadanie po sprzątaniu; albo natychmiast przywrócić status `interrupt()` i ponownie zakończyć pracę |
+| `IllegalMonitorStateException` | `wait()`, `notify()` lub `notifyAll()` bez własności monitora | Wywołać metody tylko wewnątrz `synchronized` na tym samym obiekcie |
+| `IllegalThreadStateException` | Ponowne uruchomienie wątku przez `start()` | Nie próbować ponownego użycia obiektu `Thread`; utworzyć nowy wątek albo zadanie do executora |
+| `RejectedExecutionException` | Zadań wysłano do zamkniętego/shutdown executor-a | Sprawdzić lifecycle poola i przestać akceptować nowe zadania |
+| Nieprzechwycony wyjątek w `run()` | Błąd `RuntimeException` lub `Error` w zadaniu | Użyć `Thread.UncaughtExceptionHandler` lub obsłużyć błąd wewnątrz zadania |
+
+```java
+Thread worker = new Thread(() -> {
+    try {
+        Thread.sleep(5_000);
+    } catch (InterruptedException e) {
+        // Nie zostawiaj statusu przerwania w nieznanym stanie.
+        Thread.currentThread().interrupt();
+        return;
+    }
+});
+
+worker.setUncaughtExceptionHandler((t, error) ->
+    System.err.printf("Wątek %s zakończył się błędem: %s%n",
+        t.getName(), error.getMessage()));
+worker.start();
+```
+
+Ważne: **błąd w jednym wątku nie jest automatycznie propagowany do wątku, który go uruchomił**. Wynik i wyjątek powinny być transportowane przez `Future`, blokującą kolejkę lub jawny mechanizm logowania.
+
+---
+
+## Ilustracja: wybór mechanizmu
+
+```text
+Czy wynik zadania ma być zwrócony?
+ ├─ TAK  --> Callable + Future / CompletableFuture
+ └─ NIE  --> Runnable + ExecutorService
+
+Czy współdzielisz zwykłą zmienną boolean?
+ ├─ Tylko pojedynczy stan widoczny --> volatile (przy prostym odczycie/zapisie)
+ └─ Operacja odczytaj-modyfikuj-zapisz --> synchronized lub Atomic*
+
+Czy wątki czekają na warunek?
+ ├─ TAK  --> wait/notify lub BlockingQueue
+ └─ NIE  --> nie blokuj monitora aktywnym oczekiwaniem
+
+Czy potrzebne są dwa zasoby jednocześnie?
+ ├─ TAK  --> stała kolejność locków / tryLock / globalna koordynacja
+ └─ NIE  --> minimalizuj zakres sekcji krytycznej
+```
+
+---
+
 ## Wymagania
 
 - Java 21 lub nowsza

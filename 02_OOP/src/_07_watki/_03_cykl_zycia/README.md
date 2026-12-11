@@ -95,7 +95,7 @@ Thread joiner = new Thread(() -> {
 });
 ```
 
-`WAITING` vs `TIMED_WAITING`: jedyna różnica to obecność timeoutu. Oba stany zwalniają CPU.
+`WAITING` vs `TIMED_WAITING`: jedyna różnica to obecność limitu czasu. Oba stany zwalniają CPU.
 
 ---
 
@@ -131,7 +131,44 @@ for (ThreadInfo info : infos) {
 
 ---
 
-## 5. Kod demonstracyjny
+## 5. Przerwanie wątku i wyjątek `InterruptedException`
+
+`interrupt()` nie oznacza „natychmiast zabij wątek”. Dla metody blokującej jest sygnałem:
+
+```text
+Wątek czeka w sleep() / wait() / join()
+        |
+        +--> interrupt() --> InterruptedException
+                                |
+                                +--> obsłuż pracę awaryjną
+                                +--> zwróć z run()
+                                +--> lub zachowaj status przez interrupt()
+```
+
+```java
+Thread worker = new Thread(() -> {
+    try {
+        while (!Thread.currentThread().isInterrupted()) {
+            doUnitOfWork();
+        }
+    } catch (InterruptedException e) {
+        // sleep/wait/join może zgłosić wyjątek i wyczyścić status przerwania.
+        Thread.currentThread().interrupt();
+    } finally {
+        releaseResources();
+    }
+});
+```
+
+Nie przechwytuj `InterruptedException` bez obsługi i nie ignoruj go cicho. W bibliotece i metodzie wielowątkowej wybierz jedno:
+
+- od razu przywróć status przerwania przez `Thread.currentThread().interrupt()`;
+- albo przekaż wyjątek dalej (`throws InterruptedException`);
+- albo zakończ logikę i sprzątaj zasoby w `finally`.
+
+---
+
+## 6. Kod demonstracyjny
 
 📄 [`code/ThreadLifecycleDemo.java`](code/ThreadLifecycleDemo.java)
 
@@ -152,7 +189,7 @@ java  -cp _07_watki/out _07_watki._03_cykl_zycia.code.ThreadLifecycleDemo
 
 ---
 
-## 6. Pytania kontrolne
+## 7. Pytania kontrolne
 
 1. W którym stanie wątek faktycznie zużywa czas CPU?
 2. Jaka jest różnica między `BLOCKED` a `WAITING`? Który jest przerywany przez `interrupt()`?

@@ -62,16 +62,18 @@ while (running) { ... }   // czyta z własnego cache — może widzieć true na 
 volatile boolean running = true;
 
 // Wątek producenta:
-running = false;    // natychmiast do pamięci głównej (RAM)
+running = false;    // zapis i odczyt podlegają regułom volatile JMM
 
 // Wątek konsumenta:
 while (running) { ... }   // zawsze z RAM — widzi aktualną wartość
 ```
 
 **Co gwarantuje `volatile`:**
-1. Każdy zapis natychmiast trafia do pamięci głównej
-2. Każdy odczyt pochodzi z pamięci głównej (nie z cache)
-3. Zakaz reorderowania (happens-before) przez JIT i CPU
+1. Zapis i kolejny odczyt są widoczne zgodnie z regułami pamięci Javy.
+2. Operacja odczytu otrzymuje najnowszą wcześniej opublikowaną wartość i nie tworzy lokalnej, nieodświeżanej kopii.
+3. Wprowadza pożądane relacje `happens-before` dla JIT, procesora i innych wątków.
+
+W praktyce JVM i sprzęt opierają to na protokołach cache coherency oraz barierach pamięci. Nie wolno interpretować `volatile` jako zwykłego „szybkiego locka” ani jako gwarancji atomowości złożonej operacji.
 
 **Czego `volatile` NIE gwarantuje:**
 ```java
