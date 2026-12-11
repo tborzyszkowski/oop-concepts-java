@@ -10,16 +10,26 @@ Opanowanie wszystkich form słowa kluczowego `synchronized`: metoda instancyjna,
 
 ![Monitor konceptualny](diagrams/monitor_concept.png)
 
-Każdy obiekt w Javie ma **wbudowany monitor** (intrinsic lock / mutex). Monitor składa się z:
-- **Sekcji krytycznej** — tylko 1 wątek na raz
-- **Entry Set** — wątki czekające na wejście (stan `BLOCKED`)
-- **Wait Set** — wątki po wywołaniu `wait()` (stan `WAITING`)
+**Diagram może być gęsty.** Zasada: każdy obiekt Java ma wbudowany **monitor** (mutex + dwie kolejki).
+
+**Trzy komponenty monitora:**
+1. **Sekcja krytyczna** — kod w `synchronized`. Tylko 1 wątek naraz.
+2. **Entry Set** — wątki czekające na wejście (stan `BLOCKED`).
+3. **Wait Set** — wątki po `wait()` (stan `WAITING`), czekają na `notify()`.
+
+Gdy wątek wchodzi do `synchronized`, bierze lock (monitor). Inny wątek ląduje w Entry Set.
+Gdy wątek w sekcji wywoła `wait()`, trafia do Wait Set i zwalnia lock (inny może wejść).
 
 ---
 
 ## 2. Diagram monitora
 
 ![Monitor synchronized](diagrams/synchronized_monitor.png)
+
+**Schematyczne uproszczenie:**
+- Wątek A trzyma lock i wykonuje kod wewnątrz `synchronized`
+- Wątek B czeka w Entry Set (jest BLOCKED, czeka na dostęp)
+- Wątek C czeka w Wait Set (jest WAITING, czeka na `notify()`)
 
 ---
 

@@ -24,6 +24,14 @@ System.out.println(t.isAlive());   // false — zakończony
 ```
 
 `isAlive()` zwraca `true` gdy wątek jest w jednym z stanów: `RUNNABLE`, `BLOCKED`, `WAITING`, `TIMED_WAITING`.
+Zwraca `false` zanim `start()` zostanie wywołany (stan `NEW`) lub po zakończeniu (stan `TERMINATED`).
+
+```text
+Linia czasu wątku:
+  NEW → start() → RUNNABLE/BLOCKED/WAITING → koniec run() → TERMINATED
+   ↑              ↑
+isAlive()==false  isAlive()==true  isAlive()==false
+```
 
 ---
 
@@ -56,6 +64,18 @@ System.out.println("Worker zakończył — kontynuuję.");
 // Gwarantowane że worker.run() w pełni zakończyło się
 ```
 
+`join()` jest **blokujący**: wątek który go wywołuje (tutaj `main`) czeka aż inny wątek
+się zakończy. To synchronizacja — gwarantuje że wszystkie polecenia w `run()` zostały
+wykonane, zanim nastąpi dalszy kod.
+
+```text
+Timeline:
+main: start worker ──→ join() ····← worker.run() ends → kontynuuję
+worker:            ····→ pracuję ····↓
+```
+
+Nie należy mylić `join()` z `start()` — `start()` zwraca się natychmiast, a `join()` czeka.
+
 ---
 
 ## 5. `join(timeout)` — oczekiwanie z limitem czasu
@@ -76,6 +96,16 @@ if (slowWorker.isAlive()) {
 ```
 
 **Uwaga:** `join(timeout)` po upływie czasu **nie rzuca wyjątku** — sam musisz sprawdzić `isAlive()`.
+
+```text
+join(1000) możliwości:
+├─ Worker skończy się przed timeotem (< 1000ms)
+│  └─ join() wróci wcześniej, isAlive() == false
+└─ Timeout się skończy, worker nadal pracuje
+   └─ join() wróci, musisz sprawdzić isAlive()
+```
+
+Przydatne gdy chcesz dać wątkowi szansę, ale nie czekać wiecznie.
 
 ---
 
@@ -105,6 +135,13 @@ long total = Arrays.stream(results).sum();
 System.out.println("Wynik: " + total);
 ```
 
+**Fan-Out**: rozprzestrzenienie zadań na wiele wątków (wyrażenie obliczeniowe rozbijamy na niezależne fragmenty).
+
+**Fan-In**: zbieranie wyników (czekamy `join()` na wszystkie wątki i agregujemy dane).
+
+Ten wzorzec jest fundamentem równoległa obliczeń. Warto zaznaczył że wątki `workers[]` 
+działają **równolegle**, a `join()` je synchronizuje — to nie jest sekwencja.
+
 ---
 
 ## 7. Wiele join() — kolejność ma znaczenie
@@ -117,6 +154,12 @@ b.join();   // potem czeka na B (lub nic, jeśli już skończyło)
 // To NIE jest sekwencyjne — wątki działały równolegle!
 // join() tylko SYNCHRONIZUJE punkt zbierania wyników
 ```
+
+Niezależnie od kolejności `join()`, wątki `a` i `b` działały równolegle od czasu `a.start()` i `b.start()`.
+`join()` jest barierą synchronizacji; porządek ich wywołania wpływa na maksymalny czas czekania wątku głównego.
+
+Analogia: kilka szef chodzi do pracy niezależnie. Gdy wszyscy dotrą (każdy robi `join()`),
+spotkanie się zaczyna. Nie ma znaczenia, kto przyjdzie pierwszy czy ostatni — ważne, że wszyscy są już tam.
 
 ---
 

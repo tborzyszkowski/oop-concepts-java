@@ -8,9 +8,19 @@ Zrozumienie roli wątku głównego (`main`) jako punktu startowego JVM, poznanie
 
 ## 1. Hierarchia wątków w JVM
 
-![Hierarchia wątków](diagrams/main_thread_hierarchy.png)
+Kiedy uruchamiasz program Java, JVM tworzy **wątek główny** (`main`). To od niego wszystko się zaczyna. 
+W tym samym procesie JVM uruchamia także własne wątki systemowe do wewnętrznych zadań:
 
-Kiedy uruchamiasz program Java, JVM tworzy **wątek główny** (`main`). To od niego wszystko się zaczyna. Jednocześnie JVM uruchamia własne wątki systemowe (Garbage Collector, JIT compiler, Finalizer).
+- **GC Thread** — oczyszczanie pamięci
+- **JIT Compiler Thread** — kompilacja hotspot'ów kodu
+- **Finalizer Thread** — wywoływanie finalizatorów
+- **Signal Dispatcher** — obsługa sygnałów OS
+- I wiele innych
+
+Wszystkie te wątki (razem z wątkiem `main`) współdzielą tę samą stertę JVM. Błąd w jednym
+może wpłynąć na wszystkie. Dlatego JVM pilnuje, żeby wewnętrzne wątki pracowały bezpiecznie.
+
+![Hierarchia wątków](diagrams/main_thread_hierarchy.png)
 
 ---
 
@@ -37,6 +47,12 @@ main.setName("WatekGlowny");
 System.out.println("Nowa nazwa:  " + Thread.currentThread().getName());
 ```
 
+**Po co znać `currentThread()`?**
+- **Debugowanie**: wypisz nazwę i ID bieżącego wątku w logach
+- **Warunki**: pewne operacje mogą działać inaczej w głównym wątku vs roboczych
+- **Synchronizacja**: wątek może sprawdzić swój priorytet, zanim weźmie lock
+- **GC optymalizacje**: różne garbage collectory mogą działać inaczej dla wątków głównych
+
 ---
 
 ## 4. Ta sama metoda, różne wątki
@@ -61,6 +77,10 @@ public static void main(String[] args) {
 }
 ```
 
+Metoda biblioteczna może znać się na swoim wątku i dostosować zachowanie.
+Na przykład `System.out.println()` wewnętrznie korzysta z synchronizacji; różne wątki
+konkurują o dostęp do tej samej `PrintStream`.
+
 ---
 
 ## 5. Wątki demoniczne vs użytkownika
@@ -71,7 +91,7 @@ Thread daemon = new Thread(() -> {
         System.out.println("Demon działa...");
         Thread.sleep(100);
     }
-}, "demon-thread");
+}, "daemon-thread");
 
 daemon.setDaemon(true);    // ← MUSI być przed start()!
 daemon.start();
@@ -82,7 +102,15 @@ Thread.sleep(300);
 System.out.println("Main kończy — demon zostanie zabity.");
 ```
 
-**Demoniczne wątki:** praca w tle (GC, timery, monitoring). Nie blokują JVM przed zakończeniem. Nie powinny zarządzać zasobami wymagającymi `finally` (może nie zostać wywołany).
+**Demoniczne wątki:** praca w tle (GC, timery, monitoring). Nie blokują JVM przed zakończeniem. 
+Nie powinny zarządzać zasobami wymagającymi `finally` (może nie zostać wywołany) ani otwartymi plikami.
+
+| Cecha | Wątek daemon | Wątek użytkownika |
+|-------|-------------|-------------------|
+| **Gdzie** | Tło, nie krytyczne | Główna logika aplikacji |
+| **Blokuje zamknięcie JVM** | Nie | Tak |
+| **Przykłady** | GC, timer, logger | main, worker threads |
+| **Kiedy ustawić** | Przed `start()` | Domyślnie false |
 
 ---
 
@@ -106,6 +134,11 @@ try {
     // main.isInterrupted() → tylko sprawdza, nie zeruje
 }
 ```
+
+**Ważne różnice:**
+- `Thread.interrupted()` — statyczna, sprawdza i **zeruje** flagę przerwania bieżącego wątku
+- `thread.isInterrupted()` — sprawdza wątek podany, **nie zeruje** flagi
+- Przerwanie wątku głównego to równowartość `Ctrl+C`, ale możemy je obsłużyć w kodzie
 
 ---
 

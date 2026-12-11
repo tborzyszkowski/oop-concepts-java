@@ -1,5 +1,16 @@
 # Moduł 07 — Wątki w Javie (Multithreading)
 
+## ⚠️ Uwaga o diagramach
+
+Diagramy w tym module są renderowane w formacie PNG i mogą być gęste na małych ekranach (telefon, tablet, przeglądarka zminiaturyzowana). **Jeśli diagram jest nieczytelny:**
+- Powiększ przeglądarkę: `Ctrl+` (lub `Cmd+` na macOS)
+- Otwórz plik PNG bezpośrednio w pliku w folderze `diagrams/`
+- Przesuń mysz nad diagram — może zawierać wskazówki
+
+Każdy moduł zawiera dodatkowo wyjaśnienie tekstowe kluczowych pojęć z diagramu, więc nie musisz całkowicie polegać na wizualizacji.
+
+---
+
 ## Przegląd modułu
 
 Moduł obejmuje kompletne wprowadzenie do programowania wielowątkowego w Javie — od podstaw (pojęcie wątku, cykl życia) przez synchronizację i komunikację między wątkami, aż po klasyczne problemy współbieżności (zakleszczenie, filozofowie przy stole).
