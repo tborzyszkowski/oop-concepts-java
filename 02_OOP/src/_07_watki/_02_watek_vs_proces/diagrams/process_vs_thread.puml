@@ -1,9 +1,10 @@
 @startuml process_vs_thread
+left to right direction
 skinparam shadowing false
 skinparam defaultFontName "DejaVu Sans"
 title Proces vs Wątek
 
-package "Proces A" #LightBlue {
+package "Proces A" as ProcessA #LightBlue {
   rectangle "Przestrzeń adresowa" {
     rectangle "kod"
     rectangle "dane"
@@ -14,7 +15,7 @@ package "Proces A" #LightBlue {
   }
 }
 
-package "Proces B" #LightGreen {
+package "Proces B" as ProcessB #LightGreen {
   rectangle "Przestrzeń adresowa B" {
     rectangle "kod B"
     rectangle "dane B"
@@ -23,20 +24,20 @@ package "Proces B" #LightGreen {
   }
 }
 
-note bottom of T1
+ProcessA -down[hidden]-> ProcessB
+
+legend bottom
   Wątki w tym samym procesie:
   - współdzielą pamięć (dane, kod)
   - mają ODRĘBNE stosy
   - szybka komunikacja
   - ryzyko: race condition
-end note
-
-note bottom of T3
+  
   Procesy mają ODDZIELNĄ
   przestrzeń adresową.
   Komunikacja przez IPC
   (pipe, socket, shared memory).
-end note
+endlegend
 
 @enduml
 

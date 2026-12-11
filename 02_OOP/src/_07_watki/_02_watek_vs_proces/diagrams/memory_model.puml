@@ -1,4 +1,5 @@
 @startuml memory_model
+top to bottom direction
 skinparam shadowing false
 skinparam defaultFontName "DejaVu Sans"
 skinparam backgroundColor #FAFAFA
@@ -26,6 +27,8 @@ package "Proces B" #E3F2FD {
     component "Kod B" as CodeB #90CAF9
   }
 }
+
+HeapA -down[hidden]-> HeapB
 
 note bottom of SA1 : Lokalny dla wątku\n(zmienne lokalne,\nramki wywołań)
 note bottom of SA2 : Lokalny dla wątku
