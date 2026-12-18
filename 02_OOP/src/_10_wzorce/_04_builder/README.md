@@ -4,6 +4,17 @@
 
 Oddzielenie konstrukcji złożonego obiektu od jego reprezentacji, umożliwiając ten sam proces budowania różnych reprezentacji.
 
+Builder zbiera parametry krok po kroku, a na końcu tworzy wynik metodą `build()`.
+Jest szczególnie przydatny przy wielu opcjonalnych ustawieniach, wartościach
+domyślnych i regułach zależnych od kilku pól, np. przy budowie żądania HTTP.
+Nazwane metody zmniejszają ryzyko pomylenia argumentów tego samego typu.
+
+Fluent Builder z przykładu skupia się na czytelnym tworzeniu jednego typu;
+klasyczny Builder GoF może rozdzielać wspólny proces budowy od różnych
+reprezentacji produktu. Dla kilku obowiązkowych pól prostszy może być konstruktor
+lub `record`. Niezmienność wyniku wymaga również ochrony jego mutowalnych
+elementów, np. przez kopię listy.
+
 ---
 
 ## 1. Problem: Teleskopujący konstruktor

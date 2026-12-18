@@ -8,6 +8,16 @@ wszyscy jego obserwatorzy (Observers) są automatycznie powiadamiani i aktualizo
 > „Subskrybujesz gazetę — gdy ukaże się nowy numer, dostajesz go automatycznie.
 > Nie sprawdzasz co chwilę w kiosku, czy coś nowego jest."
 
+Obserwatorzy rejestrują się u wydawcy przez wspólny interfejs, a wydawca
+przekazuje im informację o zmianie. Dzięki temu do aktualizacji ceny można
+niezależnie podłączyć interfejs użytkownika, bota i dziennik audytowy.
+Wydawca nie musi znać ich konkretnych klas.
+
+Wzorzec nie oznacza automatycznie działania asynchronicznego ani gwarancji
+dostarczenia: w prostym wariancie słuchacze wykonują się kolejno w wątku
+wydawcy. Należy ustalić zachowanie przy wolnym odbiorcy lub wyjątku oraz
+usuwać niepotrzebne subskrypcje.
+
 ---
 
 ## 1. Problem: polling vs event-driven

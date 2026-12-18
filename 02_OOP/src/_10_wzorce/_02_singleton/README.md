@@ -4,6 +4,17 @@
 
 Zagwarantowanie, że klasa ma **dokładnie jeden egzemplarz** i udostępnienie do niego globalnego punktu dostępu.
 
+Singleton przydaje się, gdy współdzielenie jednej instancji wynika z wymagań,
+a nie tylko z wygody. Prywatny konstruktor ogranicza tworzenie obiektów, a
+metoda lub pole statyczne udostępnia instancję. W Javie gwarancja dotyczy
+zwykle danej definicji klasy i jej class loadera, a nie wszystkich procesów
+czy całego klastra.
+
+Bezpieczna inicjalizacja nie zapewnia automatycznie bezpieczeństwa operacji na
+mutowalnym stanie. Jeśli potrzebna jest tylko jedna współdzielona usługa,
+często wystarczy utworzyć ją raz i przekazywać przez konstruktor: zależność
+pozostaje jawna i łatwiejsza do zastąpienia w testach.
+
 ---
 
 ## 1. Kiedy stosować?

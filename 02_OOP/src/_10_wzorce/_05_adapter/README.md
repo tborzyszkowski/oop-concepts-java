@@ -4,6 +4,16 @@
 
 Konwersja interfejsu klasy na inny interfejs, którego oczekuje klient. Adapter umożliwia współpracę klas o niekompatybilnych interfejsach.
 
+Klient korzysta z oczekiwanego interfejsu, a adapter tłumaczy jego wywołania
+na operacje istniejącej klasy. Może przy tym dopasować argumenty, wynik lub
+sposób zgłaszania błędów. W przykładzie `DataProcessor` pracuje z
+`DataParser`, mimo że starszy parser XML ma inne metody.
+
+Adapter jest użyteczny na granicy ze starszym kodem lub biblioteką, której
+nie chcemy zmieniać. Nie usuwa jednak różnic semantycznych: np. gdy jedno API
+nie obsługuje potrzebnej operacji, samo przemianowanie metody nie zapewni
+zgodnego zachowania.
+
 ---
 
 ## 1. Kiedy stosować?

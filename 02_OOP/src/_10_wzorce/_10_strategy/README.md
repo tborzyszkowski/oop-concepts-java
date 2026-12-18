@@ -7,6 +7,16 @@ wymiennymi. Strategy pozwala zmieniać algorytm niezależnie od klientów, któr
 
 > „Nie mów mi jak to zrobić — powiedz mi CO chcesz, a ja wybiorę właściwy algorytm."
 
+Kontekst przechowuje strategię przez wspólny interfejs i deleguje jej
+zmienną część działania. W przykładzie `Sorter` odpowiada za przygotowanie
+danych, a wybrana strategia za sortowanie; podobnie koszyk może używać różnych
+sposobów płatności. Strategię można przekazać przy tworzeniu kontekstu lub
+zmienić później, jeśli projekt tego wymaga.
+
+Strategy ułatwia osobne testowanie wariantów i ich dodawanie, lecz wprowadza
+dodatkowe typy oraz konieczność wyboru właściwego wariantu. Dla jednego prostego
+algorytmu osobna hierarchia może być niepotrzebna.
+
 ---
 
 ## 1. Problem: switch/if-else zamiast polimorfizmu
@@ -81,7 +91,7 @@ Sorter<Integer> sorter = new Sorter<>(new BubbleSort<>());
 sorter.sort(data);                          // O(n²)
 
 sorter.setStrategy(new QuickSort<>());
-sorter.sort(data);                          // O(n log n)
+sorter.sort(data);                          // średnio O(n log n), najgorzej O(n²)
 ```
 
 ---

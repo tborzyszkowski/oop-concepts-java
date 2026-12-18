@@ -9,6 +9,17 @@ redefiniować kroki bez zmiany struktury algorytmu.
 > „Przepis na ciasto: namieszaj ciasto (zawsze), wypełnij nadzieniem (TY decydujesz),
 > upiecz (zawsze), udekoruj (opcjonalnie)."
 
+Klasa bazowa zarządza kolejnością pracy, a podklasy dostarczają wybrane kroki.
+Przy eksporcie danych wspólny proces może obejmować serializację, transformację
+i przygotowanie nagłówka, podczas gdy format CSV lub JSON decyduje o szczegółach.
+Hook ma implementację domyślną, więc podklasa nadpisuje go tylko w razie potrzeby.
+
+Wzorzec ogranicza duplikację i pozwala kontrolować punkty rozszerzenia, ale
+wiąże podklasy z klasą bazową. Jeśli wariant zachowania trzeba wymieniać w
+trakcie życia obiektu, kompozycja ze Strategy zwykle daje większą swobodę.
+Oznaczenie metody szablonowej jako `final` jest przydatną ochroną kolejności,
+ale nie jest obowiązkową częścią wzorca.
+
 ---
 
 ## 1. Problem: duplikacja kodu w podobnych algorytmach
@@ -55,7 +66,7 @@ ConcreteClass2 ─── implements primitiveOp1(), primitiveOp2(), hook()
 
 | Element | Rola |
 |---------|------|
-| **Template Method** | `final` — definiuje kolejność kroków |
+| **Template Method** | Definiuje kolejność kroków; może być `final` |
 | **Abstract steps** | `abstract` — podklasa musi zaimplementować |
 | **Hook methods** | opcjonalne — podklasa może, ale nie musi nadpisać |
 

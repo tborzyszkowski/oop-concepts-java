@@ -8,6 +8,16 @@ Zamknięcie **żądania jako obiektu**, co pozwala parametryzować klientów ró
 > „Kelner zapisuje zamówienie na karteczce (Command) i przekazuje do kuchni —
 > nie musi wiedzieć jak ugotować danie."
 
+Komenda przechowuje informacje potrzebne do wykonania operacji i deleguje ją
+do odbiorcy. Obiekt wywołujący zna interfejs komendy, ale nie musi znać
+szczegółów edytora, zapisu pliku czy innej operacji. Dzięki temu to samo
+żądanie można przekazać przyciskowi, kolejce lub historii.
+
+Undo wymaga zapamiętania danych potrzebnych do odwrócenia zmiany; nie każdą
+operację da się bezpiecznie cofnąć, np. wysłanego e-maila. Kolejkowanie i
+ponowne wykonanie wymagają też przemyślenia błędów, skutków ubocznych i
+ewentualnej powtarzalności operacji.
+
 ---
 
 ## 1. Problem: sprzężenie Invoker–Receiver
@@ -145,9 +155,12 @@ Command formatHeading = new MacroCommand("FormatHeading",
     new InsertCommand(editor, 2, "Tytuł"),
     new InsertCommand(editor, 7, "\n")
 );
-history.execute(formatHeading);  // 3 operacje atomowo
+history.execute(formatHeading);  // 3 operacje jako jedna pozycja historii
 history.undo();                  // cofa wszystkie 3
 ```
+
+Samo zgrupowanie komend nie zapewnia atomowości: jeśli jedna z nich zgłosi
+błąd, wcześniejsze zmiany mogą pozostać wykonane.
 
 ---
 

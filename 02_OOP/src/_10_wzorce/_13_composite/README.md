@@ -7,6 +7,16 @@ Composite pozwala klientom traktować **pojedyncze obiekty i kompozycje jednolic
 
 > „Katalog i plik mogą być traktowane tak samo — oba mają rozmiar, nazwę, można je wydrukować."
 
+Liść wykonuje operację sam, a kompozyt przechowuje dzieci i może delegować
+operację do każdego z nich. Dzięki wspólnemu interfejsowi klient pyta o
+rozmiar zarówno pojedynczego pliku, jak i katalogu z zagnieżdżoną zawartością.
+Podobnie można obsługiwać grupy kształtów lub elementy menu.
+
+Wspólny interfejs powinien obejmować operacje sensowne dla obu rodzajów
+elementów. Dodawanie dzieci można pozostawić w klasie kompozytu, aby nie
+obiecywać go dla liści. W rzeczywistej strukturze trzeba też zadbać o
+niedopuszczenie cykli, jeśli operacje przechodzą drzewo rekurencyjnie.
+
 ---
 
 ## 1. Problem: różne traktowanie liści i węzłów

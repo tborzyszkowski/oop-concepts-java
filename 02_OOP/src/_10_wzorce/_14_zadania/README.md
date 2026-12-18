@@ -5,6 +5,11 @@
 Zadania obejmują wszystkie kategorie wzorców GoF omawiane w module.
 Każde zadanie zawiera opis problemu, wskazówki i szkielet do uzupełnienia.
 
+Przed implementacją wskaż problem, role uczestników i fragment, który ma być
+wymienny lub ukryty przed klientem. Po rozwiązaniu sprawdź nie tylko wynik,
+lecz także kompromis wzorca: np. izolację stanu Singletona między testami,
+usuwanie subskrypcji Observera i dane potrzebne do cofnięcia Command.
+
 ---
 
 ## Zadanie 1 — Singleton: Rejestr konfiguracji (Kreacyjny)

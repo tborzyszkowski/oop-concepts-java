@@ -7,6 +7,16 @@ Klient komunikuje się z Proxy tak samo jak z oryginalnym obiektem (ten sam inte
 
 > „Proxy to agent: wygląda jak oryginał, ale przed/po wywołaniu robi coś ekstra."
 
+Proxy udostępnia klientowi ten sam kontrakt co obiekt właściwy i decyduje,
+kiedy lub na jakich warunkach przekazać mu wywołanie. Może np. utworzyć
+kosztowny obraz przy pierwszym wyświetleniu, sprawdzić uprawnienia albo
+zwrócić wynik z pamięci podręcznej.
+
+Wybierając proxy, uwzględnij koszty jego polityki: cache wymaga zasad
+unieważniania, leniwa inicjalizacja może wymagać synchronizacji, a proxy
+zdalne musi obsłużyć błędy i opóźnienia sieci. Kontrola uprawnień jest
+skuteczna tylko wtedy, gdy nie można jej obejść bezpośrednim dostępem.
+
 ---
 
 ## 1. Rodzaje Proxy

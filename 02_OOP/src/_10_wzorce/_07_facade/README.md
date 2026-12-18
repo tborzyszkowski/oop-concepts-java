@@ -7,6 +7,16 @@ Klient nie musi znać wewnętrznej struktury — wystarczy jeden obiekt fasady.
 
 > „Fasada to recepcjonista: nie wykonuje sam wszystkich czynności, ale wie, do kogo dzwonić."
 
+Fasada grupuje typowy scenariusz w operację nazwaną z perspektywy klienta.
+W przykładzie `watchDvd` ustawia urządzenia w odpowiedniej kolejności, dzięki
+czemu klient nie musi powtarzać tej koordynacji. Podsystem zachowuje własne
+obowiązki, a bardziej zaawansowany klient może nadal używać go bezpośrednio.
+
+Fasada przydaje się na granicy warstwy lub biblioteki, gdy wiele miejsc
+wykonuje podobną sekwencję wywołań. Nie powinna jednak przejmować całej logiki
+aplikacji: jeśli obejmuje wiele niezależnych scenariuszy, warto rozważyć
+podział na mniejsze fasady.
+
 ---
 
 ## 1. Problem: podsystem złożony z wielu klas
@@ -95,7 +105,7 @@ static class HomeTheaterFacade {
 }
 ```
 
-> **Hook methods:** `pauseMovie()`, `setVolume()` — fasada może też udostępniać
+> `pauseMovie()`, `setVolume()` — fasada może też udostępniać
 > bardziej granularne metody, gdy klient tego potrzebuje.
 
 ---

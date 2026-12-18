@@ -25,6 +25,12 @@ Wzorzec projektowy to:
 
 Wzorzec **nie jest** gotowym kodem do skopiowania — to schemat do adaptacji.
 
+W praktyce rozpoznaj najpierw, **co ma się zmieniać**: sposób tworzenia obiektu,
+jego otoczenie czy algorytm współpracy. Następnie sprawdź, czy korzyść z
+oddzielenia tej zmienności uzasadnia dodatkowe interfejsy i klasy. Wzorzec
+opisuje również kompromis: np. Strategy ułatwia wymianę algorytmu, lecz ktoś
+nadal musi wybrać odpowiednią strategię.
+
 ---
 
 ## 3. Taksonomia GoF
@@ -41,7 +47,7 @@ Wzorzec **nie jest** gotowym kodem do skopiowania — to schemat do adaptacji.
 
 ## 4. Dlaczego wzorce?
 
-### Problem 1: Eksplozja klas przez dziedziczenie
+### Problem 1: Nieczytelne tworzenie obiektu
 
 ```java
 // Anty-wzorzec: Pizza z wielkim konstruktorem
@@ -62,7 +68,7 @@ class OrderService {
     MySqlDatabase db = new MySqlDatabase();  // co jeśli zmienię bazę?
 }
 
-// Factory Method rozwiązuje:
+// Statyczna metoda fabrykująca może oddzielić wybór implementacji:
 Database db = DatabaseFactory.create(config.getDbType());
 ```
 
@@ -129,7 +135,7 @@ java  -cp _10_wzorce/out _10_wzorce._01_wprowadzenie.code.PatternsIntroDemo
 
 1. Czym różni się wzorzec projektowy od biblioteki?
 2. Jakie są trzy kategorie wzorców GoF i czym się różnią?
-3. Który wzorzec jest rozwiązaniem "eksplozji klas przez dziedziczenie"?
+3. Który wzorzec może ograniczyć liczbę klas dla kombinacji zachowań?
 4. Dlaczego wzorce są "językiem" komunikacji w zespole?
 
 ---

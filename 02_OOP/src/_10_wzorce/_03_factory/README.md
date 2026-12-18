@@ -5,6 +5,15 @@
 **Factory Method:** zdefiniowanie interfejsu tworzenia obiektu, z pozostawieniem decyzji o konkretnej klasie podklasom.
 **Abstract Factory:** tworzenie **rodzin** powiązanych obiektów bez specyfikowania ich konkretnych klas.
 
+Oba wzorce odsuwają kod klienta od konkretnych klas produktów, ale robią to
+na różnych poziomach. Factory Method pozwala podklasie twórcy zdecydować,
+jaki produkt powstanie; Abstract Factory przekazuje klientowi fabrykę całej
+rodziny produktów, np. przycisków i pól wyboru dla jednej platformy.
+
+Wybór fabryki nadal musi nastąpić w miejscu konfiguracji aplikacji. Kosztem
+elastyczności są dodatkowe typy, a dodanie nowego rodzaju produktu do Abstract
+Factory wymaga zmiany interfejsu i wszystkich jego implementacji.
+
 ---
 
 ## 1. Diagram
@@ -48,6 +57,9 @@ class EmailService extends NotificationService {
 ## 3. Statyczna metoda fabrykująca (Static Factory Method)
 
 Joshua Bloch (Effective Java, Item 1) preferuje to zamiast konstruktorów:
+
+Statyczna metoda fabrykująca nie jest tym samym co wzorzec GoF Factory Method:
+nie wymaga dziedziczenia ani nadpisywania metody przez podklasy.
 
 ```java
 // Zamiast: new BigInteger("12345")
@@ -98,7 +110,7 @@ void buildUI(GUIFactory factory) {
 | Cel | 1 produkt | Rodzina produktów |
 | Mechanizm | Dziedziczenie (podklasa) | Kompozycja (obiekt fabryki) |
 | Granularność | Jeden typ | Wiele powiązanych typów |
-| Przykład w JDK | `Calendar.getInstance()` | `DocumentBuilderFactory` |
+| Przykład w module | `NotificationService.createNotification()` | `GUIFactory` |
 
 ---
 

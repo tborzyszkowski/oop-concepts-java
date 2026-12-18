@@ -16,6 +16,30 @@ Klasyczne wzorce projektowe opisane przez **Gang of Four** (Erich Gamma, Richard
 
 ---
 
+## Jak dobrać wzorzec?
+
+Zacznij od problemu, nie od nazwy wzorca. Przykładowe pytania:
+
+| Potrzeba | Wzorzec |
+|----------|---------|
+| Kontrolowany dostęp do jednej instancji | Singleton |
+| Wybór rodzaju produktu lub spójnej rodziny produktów | Factory Method / Abstract Factory |
+| Czytelne składanie obiektu z wielu parametrów | Builder |
+| Dopasowanie niezgodnego API | Adapter |
+| Dokładanie zachowań do obiektu | Decorator |
+| Uproszczenie dostępu do podsystemu | Facade |
+| Kontrola dostępu do obiektu lub odroczenie jego utworzenia | Proxy |
+| Powiadamianie wielu odbiorców o zmianie | Observer |
+| Wymienne warianty algorytmu | Strategy |
+| Stała kolejność kroków z miejscami na różnice | Template Method |
+| Przekazanie operacji jako obiektu, np. do historii | Command |
+| Jednakowe operacje na elementach i ich grupach | Composite |
+
+Wzorce mogą współpracować, ale każdy wprowadza dodatkowe pojęcia i zależności.
+Przy prostym, stabilnym problemie zwykła metoda lub konstruktor mogą wystarczyć.
+
+---
+
 ## Struktura modułu
 
 | Katalog | Wzorzec | Kategoria |

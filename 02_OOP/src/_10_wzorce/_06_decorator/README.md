@@ -4,6 +4,15 @@
 
 Dynamiczne dodawanie nowych obowiązków do obiektu. Alternatywa dla tworzenia podklas w celu rozszerzenia funkcjonalności.
 
+Dekorator implementuje interfejs komponentu i opakowuje inny komponent o tym
+samym interfejsie. Deleguje do niego pracę, dodając własne zachowanie przed
+wywołaniem, po nim lub wokół niego. Warstwy można składać, np. dodać mleko i
+cukier do wybranej kawy albo buforowanie do strumienia.
+
+To dobry wybór dla niezależnych, opcjonalnych rozszerzeń. Ceną są dodatkowe
+obiekty i trudniejsze śledzenie wywołań; kolejność dekoratorów może zmienić
+wynik. Każdy dekorator powinien zachować kontrakt wspólnego interfejsu.
+
 ---
 
 ## 1. Problem: Eksplozja klas przez dziedziczenie
@@ -95,7 +104,7 @@ List<String> synced     = Collections.synchronizedList(list);    // Decorator
 
 | Aspekt | Dziedziczenie | Decorator |
 |--------|--------------|-----------|
-| Tworzenie kombinacji | Wymaga N! podklas | N dekoratorów, dowolna kombinacja |
+| Tworzenie kombinacji | Może wymagać osobnej podklasy dla każdej kombinacji | N dekoratorów, składanych w kombinacje |
 | Kompozycja w runtime | ❌ Statyczna | ✓ Dynamiczna |
 | Zasada OCP | ❌ Modyfikacja klas | ✓ Rozszerzenie bez modyfikacji |
 | Przykład | extends BufferedInputStream | new BufferedInputStream(stream) |
